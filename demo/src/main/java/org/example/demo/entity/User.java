@@ -1,7 +1,6 @@
-package org.example.demo.dto;
+package org.example.demo.entity;
 
 import jakarta.persistence.*;
-import jakarta.validation.constraints.AssertTrue;
 import jakarta.validation.constraints.Email;
 import jakarta.validation.constraints.NotNull;
 import lombok.AllArgsConstructor;
@@ -19,19 +18,12 @@ public class User {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
-    @NotNull
+    @Column(nullable = false)
     private String name;
-    @NotNull
-    @Email
+
+    @Column(nullable = false, unique = true)
     private String email;
 
-    @Transient
-    @NotNull(message = "약관 동의 여부는 필수입니다.")
-    @AssertTrue(message = "이용 약관에 동의하세요")
-    private Boolean agreed;
-
-    public User(String name, String email) {
-        this.name = name;
-        this.email = email;
-    }
+    @Column(nullable = false)
+    private String password;
 }

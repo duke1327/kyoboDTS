@@ -2,7 +2,8 @@ package org.example.demo.service;
 
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
-import org.example.demo.dto.User;
+import org.example.demo.dto.UserDto;
+import org.example.demo.entity.User;
 import org.example.demo.repository.UserRepository;
 import org.springframework.stereotype.Service;
 
@@ -14,25 +15,38 @@ import java.util.List;
 public class UserService {
     private final UserRepository userRepository;
 
-    public List<User> getUserList() {
-        return userRepository.findAll();
+    public List<UserDto> getUserList() {
+        return userRepository.findAll()
+                .stream()
+                .map(this::toUserDto)
+                .toList();
     }
 
-    public void addUser(User user) {
+    public void addUser(UserDto userDto) {
+        if(userRepository.existsByEmail(userDto.getEmail())) {
+            throw new IllegalArgumentException("이미 존재하는 이메일입니다.");
+        }
+
+        User user = new User();
+        user.setName(userDto.getName());
+        user.setEmail(userDto.getEmail());
+
+        user.setPassword(userDto.getPassword());
+
         userRepository.save(user);
     }
 
-    public User updateUser(Long id, User user) {
+    public UserDto updateUser(Long id, UserDto userDto) {
         User foundUser = userRepository.findById(id)
                 .orElseThrow(() -> {
                     log.error("[USER] 존재하지 않는 회원입니다. id={}", id);
                     return new RuntimeException("존재하지 않는 회원입니다.");
                 });
 
-        foundUser.setName(user.getName());
-        foundUser.setEmail(user.getEmail());
+        foundUser.setName(userDto.getName());
+        foundUser.setEmail(userDto.getEmail());
 
-        return userRepository.save(foundUser);
+        return toUserDto(userRepository.save(foundUser));
     }
 
     public void deleteUser(Long id) {
@@ -43,5 +57,14 @@ public class UserService {
                 });
 
         userRepository.delete(foundUser);
+    }
+
+    public UserDto toUserDto(User user) {
+        UserDto userDto = new UserDto();
+        userDto.setId(user.getId());
+        userDto.setEmail(user.getEmail());
+        userDto.setName(user.getName());
+
+        return userDto;
     }
 }
