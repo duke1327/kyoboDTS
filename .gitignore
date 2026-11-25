@@ -1,0 +1,8 @@
+# 비밀값 (구글 client-secret, DB 비밀번호 등)
+.env
+.env.*
+**/application-local.properties
+!.env.example
+
+# IDE 설정
+.idea/

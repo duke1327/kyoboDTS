@@ -1,21 +1,18 @@
 import { createSlice, createAsyncThunk } from "@reduxjs/toolkit";
-import axios from "axios";
+import apiClient from "../api/apiClient";
+
+// 모든 요청은 apiClient 로 보낸다: 주소(baseURL)·토큰·401 자동 갱신을 apiClient 가 맡는다
 
 export const fetchUser = createAsyncThunk("user/fetchUser", async () => {
-    const response = await axios.get("http://localhost:8080/user/list");
+    const response = await apiClient.get("/user/list");
     return response.data;
 });
 
 export const addUser = createAsyncThunk(
     "user/addUser",
     async ({ name, email, agreed }) => {
-        await axios.post(
-            "http://localhost:8080/user/add",
-            { name, email, agreed }
-        );
-        const usersResponse = await axios.get(
-            "http://localhost:8080/user/list",
-        );
+        await apiClient.post("/user/add", { name, email, agreed });
+        const usersResponse = await apiClient.get("/user/list");
         return usersResponse.data;
     },
 );
@@ -23,10 +20,8 @@ export const addUser = createAsyncThunk(
 export const updateUser = createAsyncThunk(
     "user/updateUser",
     async ({ id, name, email }) => {
-        await axios.put(`http://localhost:8080/user/${id}`, { name, email });
-        const usersResponse = await axios.get(
-            "http://localhost:8080/user/list",
-        );
+        await apiClient.put(`/user/${id}`, { name, email });
+        const usersResponse = await apiClient.get("/user/list");
         return usersResponse.data;
     }
 );
@@ -34,10 +29,8 @@ export const updateUser = createAsyncThunk(
 export const deleteUser = createAsyncThunk(
     "user/deleteUser",
     async (id) => {
-        await axios.delete(`http://localhost:8080/user/${id}`);
-        const usersResponse = await axios.get(
-            "http://localhost:8080/user/list",
-        );
+        await apiClient.delete(`/user/${id}`);
+        const usersResponse = await apiClient.get("/user/list");
         return usersResponse.data;
     }
 );

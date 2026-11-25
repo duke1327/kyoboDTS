@@ -36,6 +36,12 @@ dependencies {
 
 //    Validation 의존성 추가
     implementation 'org.springframework.boot:spring-boot-starter-validation'
+
+//    Spring Security + 구글 로그인(OAuth2 Client) + JWT 검증(Resource Server)
+    implementation 'org.springframework.boot:spring-boot-starter-security'
+    implementation 'org.springframework.boot:spring-boot-starter-security-oauth2-client'
+    implementation 'org.springframework.boot:spring-boot-starter-security-oauth2-resource-server'
+    testImplementation 'org.springframework.boot:spring-boot-starter-security-test'
 }
 
 tasks.named('test') {

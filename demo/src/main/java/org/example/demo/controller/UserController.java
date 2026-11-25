@@ -5,6 +5,8 @@ import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.example.demo.dto.User;
+import org.example.demo.dto.UserCreateRequest;
+import org.example.demo.dto.UserUpdateRequest;
 import org.example.demo.service.UserService;
 import org.springframework.web.bind.annotation.*;
 
@@ -13,7 +15,7 @@ import java.util.List;
 @Slf4j
 @RestController
 @RequiredArgsConstructor
-@CrossOrigin(origins = "http://localhost:5173")
+// CORS 는 SecurityConfig.corsConfigurationSource 한 곳에서 관리한다 (쿠키 허용 포함)
 public class UserController {
     private final UserService userService;
 
@@ -25,9 +27,9 @@ public class UserController {
 
     @Operation(summary = "회원 추가", description = "회원을 추가")
     @PostMapping("/user/add")
-    public List<User> addUser(@Valid @RequestBody User user) {
-        log.info("[USER] 회원 등록 요청: email={}", user.getEmail());
-        userService.addUser(user);
+    public List<User> addUser(@Valid @RequestBody UserCreateRequest request) {
+        log.info("[USER] 회원 등록 요청: email={}", request.email());
+        userService.addUser(new User(request.name(), request.email()));
 
         return userService.getUserList();
     }
@@ -36,9 +38,9 @@ public class UserController {
     @PutMapping("/user/{id}")
     public User updateUser(
             @PathVariable Long id,
-            @RequestBody User user
+            @Valid @RequestBody UserUpdateRequest request
     ) {
-        return userService.updateUser(id, user);
+        return userService.updateUser(id, request);
     }
 
     @Operation(summary = "회원 삭제", description = "회원을 삭제")
