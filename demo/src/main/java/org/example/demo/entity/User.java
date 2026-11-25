@@ -5,8 +5,6 @@ import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
 
-// DB 테이블 모양만 정의한다. 입력 검증은 UserCreateRequest / UserUpdateRequest 에서 한다
-// (엔티티에 검증을 두면 구글 가입처럼 agreed 없이 저장할 때 ConstraintViolationException 이 난다)
 @Entity
 @Table(uniqueConstraints = @UniqueConstraint(columnNames = {"provider", "provider_id"}))
 @Getter
